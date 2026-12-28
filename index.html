@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>内部资料</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;color:#26302c;background:#f3f5f1}form{width:min(420px,92vw);background:#fff;border:1px solid #d5d9d3;padding:32px}h1{font-size:24px;margin:0 0 4px}p{margin:0 0 18px;color:#5d6661;font-size:14px}label{display:block;font-weight:700}input[type=password],input[type=text]{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1px solid #8d968f;border-radius:4px;margin:4px 0 10px}.c{font-weight:400;font-size:14px;margin-bottom:8px}button{width:100%;font:inherit;font-weight:700;padding:11px;border:0;border-radius:4px;background:#3f6153;color:#fff;cursor:pointer}button:disabled{opacity:.6}#m{min-height:26px;margin:12px 0 0;color:#a4512f}</style>
+<form id="f"><h1>内部资料</h1><p>仅供公司内部学习，请勿转发链接和密码。</p><label for="p">访问密码</label><input id="p" type="password" autocomplete="current-password" autofocus><label class="c"><input id="s" type="checkbox"> 显示密码</label><label class="c"><input id="r" type="checkbox"> 在这台电脑上记住（公用电脑不要勾）</label><button id="b">打开</button><p id="m" role="status"></p></form>
+<script>
+const SALT='n3w3MQSOh3yylcoWXN5zXA==',ITER=600000,$=i=>document.getElementById(i),K='kn3w3MQSOh3yylcoWXN5zXA==',un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+async function open_(raw){const r=await fetch('data.bin',{cache:'no-cache'});if(!r.ok)throw Error('net');const d=await r.arrayBuffer();let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},await imp(raw),d.slice(12))}catch(e){throw Error('pw')}
+  sessionStorage.setItem(K,btoa(String.fromCharCode(...raw)));const h=new TextDecoder().decode(t);document.open();document.write(h);document.close()}
+const say=e=>{$('m').textContent=e.message=='pw'?'密码不对，请检查后重试。':'网络没有连上，请稍后再试。';$('b').disabled=false};
+$('s').onchange=()=>$('p').type=$('s').checked?'text':'password';
+$('f').onsubmit=async e=>{e.preventDefault();const v=$('p').value.toLowerCase().replace(/[\s-]/g,'');if(!v){$('m').textContent='请输入密码。';return}
+  $('b').disabled=true;$('m').textContent='正在打开…';try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);
+  const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(SALT),iterations:ITER},k,256));const keep=$('r').checked;await open_(raw);if(keep)localStorage.setItem(K,btoa(String.fromCharCode(...raw)))}catch(x){say(x)}};
+const old=sessionStorage.getItem(K)||localStorage.getItem(K);if(old){$('m').textContent='正在打开…';open_(un(old)).catch(e=>{if(e.message=='pw'){sessionStorage.removeItem(K);localStorage.removeItem(K);$('m').textContent='密码已更换，请输入新密码。'}else say(e)})}
+</script></html>
